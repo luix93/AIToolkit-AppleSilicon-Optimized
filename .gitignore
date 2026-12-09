@@ -1,0 +1,17 @@
+# Bytecode / C++ build artifacts
+__pycache__/
+*.py[cod]
+*.so
+*.dylib
+*.o
+build/
+dist/
+*.egg-info/
+_runtime/
+
+# Local test harness & outputs
+_ai_toolkit/
+_datasets/
+_outputs/
+.venv/
+.DS_Store

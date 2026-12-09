@@ -1,0 +1,57 @@
+job: extension
+config:
+  name: zimage_m5_bench
+  process:
+    - type: sd_trainer
+      training_folder: ./output/zimage_bench
+      device: mps
+      network:
+        type: lora
+        linear: 16
+        linear_alpha: 16
+      save:
+        dtype: bf16
+        save_every: 1000
+        max_step_saves_to_keep: 1
+      datasets:
+        - folder_path: ./datasets/dog_example
+          caption_ext: txt
+          caption_dropout_rate: 0.0
+          shuffle_tokens: false
+          cache_latents_to_disk: true
+          resolution: [1024]
+      train:
+        batch_size: 1
+        steps: 20
+        gradient_accumulation: 1
+        train_unet: true
+        train_text_encoder: false
+        gradient_checkpointing: false
+        noise_scheduler: flowmatch
+        timestep_type: weighted
+        optimizer: adamw
+        lr: 1e-4
+        dtype: bf16
+        cache_text_embeddings: true
+        unload_text_encoder: true
+      model:
+        # Local ConvRot8 safetensors path or Hugging Face repo id (e.g. Tongyi-MAI/Z-Image-Turbo)
+        name_or_path: ./models/diffusion_models/Z-Image-Turbo/z_image_turbo_int8_convrot.safetensors
+        arch: zimage
+        quantize: true
+        qtype: convrot8
+        quantize_te: false
+        low_vram: false
+        layer_offloading: false
+      sample:
+        sampler: flowmatch
+        sample_every: 1000
+        width: 1024
+        height: 1024
+        prompts:
+          - "a photo of sks corgi dog sitting on grass, sunlit portrait"
+        neg: ""
+        seed: 42
+        walk_seed: false
+        guidance_scale: 1.0
+        sample_steps: 9

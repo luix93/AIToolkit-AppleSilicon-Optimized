@@ -1,0 +1,64 @@
+job: extension
+config:
+  name: bench_ltx25_cr8
+  process:
+    - type: sd_trainer
+      training_folder: ./output
+      device: mps
+      network:
+        type: lora
+        linear: 16
+        linear_alpha: 16
+      save:
+        dtype: bf16
+        save_every: 6
+        max_step_saves_to_keep: 1
+      datasets:
+        - folder_path: ./datasets/video_audio_sample
+          caption_ext: txt
+          resolution:
+            - 512
+          num_frames: 33
+          fps: 24
+          do_audio: true
+          cache_latents_to_disk: false
+      train:
+        batch_size: 1
+        steps: 6
+        gradient_accumulation: 1
+        train_unet: true
+        train_text_encoder: false
+        gradient_checkpointing: true
+        noise_scheduler: flowmatch
+        optimizer: adamw
+        lr: 1e-4
+        dtype: bf16
+        cache_text_embeddings: true
+        disable_sampling: false
+      model:
+        # Point at local ComfyUI-layout LTX-2.5 files (or set MODELS_PATH and use Lightricks/LTX-2.5)
+        name_or_path: ./models/diffusion_models/LTX-2/ltx-2.5-22b-distilled-transformer-comfy-int8-convrot.safetensors
+        te_name_or_path: ./models/text_encoders/gemma4-12b-with-proj-ltx-2.5-comfy-int8-convrot.safetensors
+        arch: ltx2.5
+        quantize: true
+        qtype: convrot8
+        quantize_te: true
+        qtype_te: convrot8
+        low_vram: false
+        model_kwargs:
+          video_vae_path: ./models/vae/ltx-2.5-video-vae-conv-bf16.safetensors
+          audio_vae_path: ./models/vae/ltx-2.5-audio-vae-bf16.safetensors
+      sample:
+        sampler: flowmatch
+        sample_every: 6
+        width: 512
+        height: 512
+        num_frames: 25
+        fps: 24
+        guidance_scale: 1.0
+        sample_steps: 4
+        seed: 42
+        walk_seed: false
+        neg: ""
+        prompts:
+          - a bright red glowing sphere floating slowly across a deep blue starry night sky with gentle synth hum
